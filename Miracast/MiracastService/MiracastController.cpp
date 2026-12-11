@@ -18,6 +18,7 @@
  */
 
 #include "MiracastController.h"
+#include <new>
 
 void ControllerThreadCallback(void *args);
 
@@ -28,7 +29,7 @@ MiracastController *MiracastController::getInstance(MiracastError &error_code, M
     MIRACASTLOG_TRACE("Entering...");
     if (nullptr == m_miracast_ctrl_obj)
     {
-        m_miracast_ctrl_obj = new MiracastController();
+        m_miracast_ctrl_obj = new (std::nothrow) MiracastController();
         if (nullptr != m_miracast_ctrl_obj)
         {
             m_miracast_ctrl_obj->m_notify_handler = notifier;
@@ -38,6 +39,10 @@ MiracastController *MiracastController::getInstance(MiracastError &error_code, M
                 delete m_miracast_ctrl_obj;
                 m_miracast_ctrl_obj = nullptr;
             }
+        }
+        else
+        {
+            error_code = MIRACAST_CONTROLLER_INIT_FAILED;
         }
     }
     MIRACASTLOG_TRACE("Exiting...");
@@ -95,12 +100,12 @@ MiracastError MiracastController::create_ControllerFramework(std::string p2p_ctr
     MiracastError ret_code = MIRACAST_OK;
     MIRACASTLOG_TRACE("Entering...");
 
-    m_controller_thread = new MiracastThread(CONTROLLER_THREAD_NAME,
-                                             CONTROLLER_THREAD_STACK,
-                                             CONTROLLER_MSGQ_COUNT,
-                                             CONTROLLER_MSGQ_SIZE,
-                                             reinterpret_cast<void (*)(void *)>(&ControllerThreadCallback),
-                                             this);
+    m_controller_thread = new (std::nothrow) MiracastThread(CONTROLLER_THREAD_NAME,
+                                                            CONTROLLER_THREAD_STACK,
+                                                            CONTROLLER_MSGQ_COUNT,
+                                                            CONTROLLER_MSGQ_SIZE,
+                                                            reinterpret_cast<void (*)(void *)>(&ControllerThreadCallback),
+                                                            this);
     if ((nullptr == m_controller_thread)||
         ( MIRACAST_OK != m_controller_thread->start()))
     {

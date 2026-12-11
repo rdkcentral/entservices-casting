@@ -11,7 +11,7 @@ permissions:
 jobs:
   call-fossid-workflow:
     if: ${{ ! github.event.pull_request.head.repo.fork }}
-    uses: rdkcentral/build_tools_workflows/.github/workflows/fossid_integration_stateless_diffscan.yml@1.0.0
+    uses: rdkcentral/build_tools_workflows/.github/workflows/fossid_integration_stateless_diffscan.yml@aff86b41b13a20758604c7df13ba05d2d489f44d # 1.0.0
     secrets:
         FOSSID_CONTAINER_USERNAME: ${{ secrets.FOSSID_CONTAINER_USERNAME }}
         FOSSID_CONTAINER_PASSWORD: ${{ secrets.FOSSID_CONTAINER_PASSWORD }}
