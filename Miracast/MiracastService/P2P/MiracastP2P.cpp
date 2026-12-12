@@ -18,6 +18,7 @@
  */
 
 #include <algorithm>
+#include <new>
 #include <stdio.h>
 #include <wpa_ctrl.h>
 #include <unistd.h>
@@ -72,12 +73,16 @@ MiracastP2P *MiracastP2P::getInstance(MiracastError &error_code,std::string p2p_
     MIRACASTLOG_TRACE("Entering..");
     if (nullptr == m_miracast_p2p_obj)
     {
-        m_miracast_p2p_obj = new MiracastP2P();
+        m_miracast_p2p_obj = new (std::nothrow) MiracastP2P();
         if (nullptr != m_miracast_p2p_obj){
             ret_code = m_miracast_p2p_obj->Init(std::move(p2p_ctrl_iface));
             if ( MIRACAST_OK != ret_code){
                 destroyInstance();
             }
+        }
+        else
+        {
+            ret_code = MIRACAST_P2P_INIT_FAILED;
         }
     }
     error_code = ret_code;

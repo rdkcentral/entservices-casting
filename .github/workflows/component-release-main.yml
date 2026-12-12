@@ -13,7 +13,7 @@ on:
 
 jobs:
   release:
-    uses: rdkcentral/build_tools_workflows/.github/workflows/component-release-main.yml@develop
+    uses: rdkcentral/build_tools_workflows/.github/workflows/component-release-main.yml@f6461141a4e6c7a308bebe782988de535692f5aa # develop snapshot
     with:
       tag: ${{ inputs.tag }}
     secrets:

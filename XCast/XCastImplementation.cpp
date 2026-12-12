@@ -585,7 +585,8 @@ namespace WPEFramework
             }
 
             uint32_t rc = Core::ERROR_GENERAL;
-            rc = _networkManagerPlugin->GetPrimaryInterface(interface);
+            Exchange::INetworkManager::InterfaceType interfaceType = Exchange::INetworkManager::INTERFACE_TYPE_UNKNOWN;
+            rc = _networkManagerPlugin->GetPrimaryInterface(interface, interfaceType);
 
             if (Core::ERROR_NONE != rc)
             {
@@ -899,6 +900,25 @@ namespace WPEFramework
                 success = true;
             }
             return Core::ERROR_NONE;
+        }
+
+        Core::hresult XCastImplementation::GetAdditionalDataURL(const string& applicationName, string& additionalDataURL, bool& success)
+        {
+            additionalDataURL.clear();
+            success = false;
+            if (nullptr == m_xcast_manager)
+            {
+                LOGERR("m_xcast_manager is NULL");
+            }
+            else
+            {
+                success = m_xcast_manager->getAdditionalDataUrl(applicationName, additionalDataURL);
+                if (!success)
+                {
+                    LOGERR("Failed to retrieve additional data URL for app[%s]", applicationName.c_str());
+                }
+            }
+            return success ? Core::ERROR_NONE : Core::ERROR_GENERAL;
         }
 
         Core::hresult XCastImplementation::SetNetworkStandbyMode(bool networkStandbyMode)
