@@ -483,6 +483,19 @@ string XCastManager::getProtocolVersion(void)
     return strVersion;
 }
 
+bool XCastManager::getAdditionalDataUrl(const string& applicationName, string& additionalDataUrl)
+{
+    lock_guard<recursive_mutex> lock(m_mutexSync);
+    if (gdialCastObj == nullptr)
+    {
+        LOGERR("gdialCastObj is NULL");
+        additionalDataUrl.clear();
+        return false;
+    }
+
+    return gdialCastObj->GetAdditionalDataUrl(applicationName, additionalDataUrl) == GDIAL_SERVICE_ERROR_NONE;
+}
+
 int XCastManager::setManufacturerName( string manufacturer)
 {
     int status = 0;
