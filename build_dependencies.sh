@@ -115,6 +115,7 @@ echo "==========================================================================
 echo "buliding entservices-apis"
 cd entservices-apis
 rm -rf jsonrpc/DTV.json
+patch -p1 < $GITHUB_WORKSPACE/entservices-testframework/patches/RDKEMW-1007.patch
 cd ..
 
 cmake -G Ninja -S entservices-apis  -B build/entservices-apis \
@@ -169,6 +170,13 @@ touch rdk_logger_milestone.h
 touch gdialservice.h
 touch gdialservicecommon.h
 echo "files created successfully"
+echo "======================================================================================"
+
+# Create mock libraries for Coverity build
+install -d /usr/lib/wpeframework/proxystubs /usr/lib
+cc -shared -x c -o /usr/lib/wpeframework/proxystubs/libWPEFrameworkNetworkManagerProxy.so /dev/null
+cc -shared -x c -o /usr/lib/libgdial-server.so /dev/null
+echo "mock libraries created successfully"
 echo "======================================================================================"
 
 cd ../../
