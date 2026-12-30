@@ -34,6 +34,7 @@
 #include "WorkerPoolImplementation.h"
 #include "MiracastPlayerImplementation.h"
 #include <sys/time.h>
+#include <time.h>
 #include <future>
 #include <thread>
 
@@ -117,11 +118,15 @@ namespace {
         long microseconds = tv.tv_usec;
 
         // Convert time to human-readable format
-        struct tm *tm_info;
-        tm_info = localtime(&tv.tv_sec);
+        struct tm tm_info;
+        if (localtime_r(&tv.tv_sec, &tm_info) == nullptr)
+        {
+            snprintf(time_str, 24, ": time unavailable");
+            return;
+        }
 
         /* FIX: Replace sprintf with snprintf to prevent buffer overflow - assuming time_str buffer is 24 bytes */
-        snprintf(time_str, 24, ": %02d:%02d:%02d:%06ld", tm_info->tm_hour, tm_info->tm_min, tm_info->tm_sec, microseconds);
+        snprintf(time_str, 24, ": %02d:%02d:%02d:%06ld", tm_info.tm_hour, tm_info.tm_min, tm_info.tm_sec, microseconds);
     }
 
     void log( const char *func, const char *file, int line, int threadID,const char *format, ...)
