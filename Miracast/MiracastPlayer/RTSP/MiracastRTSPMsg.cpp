@@ -19,6 +19,7 @@
 
 #include <MiracastRTSPMsg.h>
 #include <MiracastGstPlayer.h>
+#include <new>
 
 MiracastRTSPMsg *MiracastRTSPMsg::m_rtsp_msg_obj{nullptr};
 
@@ -146,7 +147,7 @@ MiracastRTSPMsg *MiracastRTSPMsg::getInstance(MiracastError &error_code , Miraca
 
     if (nullptr == m_rtsp_msg_obj)
     {
-        m_rtsp_msg_obj = new MiracastRTSPMsg();
+        m_rtsp_msg_obj = new (std::nothrow) MiracastRTSPMsg();
         if (nullptr != m_rtsp_msg_obj)
         {
             if ( MIRACAST_OK != m_rtsp_msg_obj->create_RTSPThread()){
@@ -157,6 +158,10 @@ MiracastRTSPMsg *MiracastRTSPMsg::getInstance(MiracastError &error_code , Miraca
             else{
                 m_rtsp_msg_obj->m_controller_thread = controller_thread_id;
             }
+        }
+        else
+        {
+            error_code = MIRACAST_RTSP_INIT_FAILED;
         }
     }
     if ((nullptr != m_rtsp_msg_obj) && ( nullptr != player_notifier ))
